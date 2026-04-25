@@ -29,7 +29,6 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
           "oh360_list_deals",
           "oh360_get_deal",
           "oh360_list_tasks",
-          "oh360_get_task",
         ],
         notes: [
           "v0.1 ships against /api/v1/* (contacts, deals, tasks).",

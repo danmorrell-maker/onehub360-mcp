@@ -27,19 +27,6 @@ export function registerTaskTools(server: McpServer, client: OH360Client) {
     }
   );
 
-  server.tool(
-    "oh360_get_task",
-    "Fetch a single task by id. Hits /api/v1/tasks/[id].",
-    {
-      id: z.string().describe("Task id"),
-    },
-    async ({ id }) => {
-      try {
-        const data = await client.get(`/api/v1/tasks/${encodeURIComponent(id)}`);
-        return asTextResult(data, { maxStringLen: 3000 });
-      } catch (err) {
-        return asErrorResult(err);
-      }
-    }
-  );
+  // NOTE: /api/v1/tasks/[id] only exposes PATCH (no GET) in OH360 today.
+  // Re-add `oh360_get_task` once OH360 ships a GET handler — tracked in v0.2 PRD.
 }

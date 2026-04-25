@@ -47,7 +47,7 @@ oh360-mcp/
     tools/
       contacts.ts     # oh360_search_contacts, oh360_get_contact
       deals.ts        # oh360_list_deals, oh360_get_deal
-      tasks.ts        # oh360_list_tasks, oh360_get_task
+      tasks.ts        # oh360_list_tasks (oh360_get_task held — OH360 has no GET on /api/v1/tasks/[id])
       misc.ts         # oh360_whoami (diagnostic)
   scripts/
     run-mcp.sh             # wrapper — keychain → env → exec node

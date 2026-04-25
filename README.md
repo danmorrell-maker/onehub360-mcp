@@ -4,7 +4,7 @@ OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks at 
 
 ## Status: v0.1 — shipped 2026-04-25
 
-- **Surface:** 7 tools wrapping `/api/v1/contacts`, `/api/v1/deals`, `/api/v1/tasks`
+- **Surface:** 6 tools wrapping `/api/v1/contacts`, `/api/v1/deals`, `/api/v1/tasks` (read-only routes only — `tasks/[id]` GET is not yet implemented in OH360, so `oh360_get_task` is held for v0.2)
 - **Auth:** OH360 API key (`Bearer nhk_*`), stored in macOS keychain
 - **Transport:** stdio (Claude Code subprocess)
 - **Scope:** Dan's Mac only. Read-only. No mutations.
@@ -19,7 +19,6 @@ OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks at 
 | `oh360_list_deals` | `GET /api/v1/deals` |
 | `oh360_get_deal` | `GET /api/v1/deals/[id]` |
 | `oh360_list_tasks` | `GET /api/v1/tasks` |
-| `oh360_get_task` | `GET /api/v1/tasks/[id]` |
 
 ## How it's wired
 

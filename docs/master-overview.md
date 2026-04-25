@@ -32,7 +32,7 @@ It is the OneHub360 answer to Salesforce's "Headless 360" announcement (April 20
 
 ### Phase 1 — v0.1 (shipped 2026-04-25)
 
-Read-only, Dan-only, stdio. Wraps the existing `/api/v1/*` routes that already accept Bearer API keys (contacts, deals, tasks). 7 tools. Smoke-tested against prod, registered in Claude Code as user-scoped MCP.
+Read-only, Dan-only, stdio. Wraps the existing `/api/v1/*` routes that already accept Bearer API keys (contacts, deals, tasks list). 6 tools. Smoke-tested against prod, registered in Claude Code as user-scoped MCP. (`oh360_get_task` held for v0.2 — OH360 currently exposes only PATCH on `/api/v1/tasks/[id]`.)
 
 **Out of scope:** anything that requires extending the OH360 API surface, mutations, customer-facing endpoints, OAuth, billing, plan tiering.
 
