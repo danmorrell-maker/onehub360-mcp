@@ -20,9 +20,9 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
         baseUrl: process.env.OH360_BASE_URL ?? "https://onehub360.com",
         defaultBusinessId: client.defaultBusinessId ?? null,
         apiKeyFingerprint: keyHint,
-        version: "0.2.0",
-        scope: "read-only",
-        availableTools: [
+        version: "0.3.0",
+        scope: "read + narrow write (contacts, deals, tasks)",
+        readTools: [
           "oh360_whoami",
           "oh360_search_contacts",
           "oh360_get_contact",
@@ -43,8 +43,20 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
           "oh360_dashboard_stats",
           "oh360_global_search",
         ],
+        writeTools: [
+          "oh360_create_contact",
+          "oh360_update_contact",
+          "oh360_delete_contact (DESTRUCTIVE — requires confirm:true)",
+          "oh360_create_deal",
+          "oh360_move_deal",
+          "oh360_create_task",
+          "oh360_complete_task",
+        ],
         notes: [
-          "v0.2 ships 19 read tools wrapping /api/v1/*. Mutations land in v1.0.",
+          "v0.3 adds 7 narrow write tools wrapping existing v1 mutation routes. Mutations require Growth plan or higher.",
+          "Destructive actions refuse without confirm:true.",
+          "Audit log + idempotency support land in sub-phase B (planned).",
+          "Send/reply tools (proposals/invoices/inbox/calls) need new OH360 routes — also sub-phase B.",
         ],
       });
     }

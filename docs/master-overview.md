@@ -40,6 +40,23 @@ Extended the OH360 v1 API surface with 13 new read routes (12 net-new + GET on `
 
 Pattern: every new route uses `requireApiAuth({readOnly:true})` → tenant-scoped Prisma read → standardized `{data, meta, error}` envelope. Models without a direct `tenantId` column (Proposal, Invoice, Conversation, ChatConversation) scope via `business: { tenantId }` relation.
 
+### Phase 3a — v0.3 (shipped 2026-04-25 evening)
+
+7 narrow write tools wrapping existing `/api/v1/*` POST/PATCH/DELETE routes — no OH360 deploy needed (routes already accepted Bearer keys for `requireApiAuth({readOnly:false})`). Total tool count: 26.
+
+  - `oh360_create_contact`, `oh360_update_contact`, `oh360_delete_contact` (DESTRUCTIVE, confirm-flag-gated)
+  - `oh360_create_deal`, `oh360_move_deal` (narrow: stageId/value/contactId only)
+  - `oh360_create_task`, `oh360_complete_task` (narrow: status only)
+
+Mutations: gated by plan tier (Growth+ required, enforced server-side at `lib/api-auth-dual.ts:45`). Tenant isolation: same hard-bind to API key's businessId as reads. Verified end-to-end on prod with a throwaway test contact (create → update → delete → 404 verify).
+
+### Phase 3b — v1.0 (next, planned)
+
+Three buckets, all needing OH360-side work:
+- **Send/reply mutations** + new `/api/v1/*` routes for `proposals/[id]/send`, `invoices/[id]/send`, `inbox/conversations/[id]/reply`, `calls`. All confirm-flag-gated.
+- **AuditEvent model** in Prisma + insert hooks on every mutation route + `Idempotency-Key` header support.
+- **Remote MCP** at `mcp.onehub360.com` (HTTP+SSE transport) + customer-facing "Connect to Claude" panel in `/settings/api-keys`.
+
 ### Phase 3 — v1.0 (customer-facing)
 
 - Mutations: `add_contact`, `move_deal`, `send_invoice`, `log_call`, `reply_in_inbox`, `update_task`. Each mutation goes through the same `requireApiAuth({readOnly:false})` gate that today blocks free/starter plans.

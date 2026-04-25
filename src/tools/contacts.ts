@@ -41,4 +41,83 @@ export function registerContactTools(server: McpServer, client: OH360Client) {
       }
     }
   );
+
+  server.tool(
+    "oh360_create_contact",
+    "Create a new OH360 contact in the active business. POSTs /api/v1/contacts. Requires Growth plan or higher.",
+    {
+      name: z.string().min(1).describe("Contact display name (required)"),
+      email: z.string().email().optional(),
+      phone: z.string().optional(),
+      company: z.string().optional(),
+      tags: z.array(z.string()).optional(),
+      businessId: z.string().optional(),
+    },
+    async ({ name, email, phone, company, tags, businessId }) => {
+      try {
+        const data = await client.post(
+          "/api/v1/contacts",
+          { name, email, phone, company, tags },
+          client.withBusinessId({}, businessId)
+        );
+        return asTextResult(data);
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_update_contact",
+    "Update an existing OH360 contact's mutable fields. PATCHes /api/v1/contacts/[id]. Only the fields you pass are changed.",
+    {
+      id: z.string().describe("Contact id"),
+      name: z.string().min(1).optional(),
+      email: z.string().email().optional(),
+      phone: z.string().optional(),
+      company: z.string().optional(),
+      tags: z.array(z.string()).optional(),
+    },
+    async ({ id, ...fields }) => {
+      const body = Object.fromEntries(
+        Object.entries(fields).filter(([, v]) => v !== undefined)
+      );
+      if (Object.keys(body).length === 0) {
+        return asErrorResult(new Error("Provide at least one field to update"));
+      }
+      try {
+        const data = await client.patch(
+          `/api/v1/contacts/${encodeURIComponent(id)}`,
+          body
+        );
+        return asTextResult(data);
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_delete_contact",
+    "Permanently delete an OH360 contact. DESTRUCTIVE — requires explicit `confirm: true` (without it the call refuses with no side effects).",
+    {
+      id: z.string().describe("Contact id"),
+      confirm: z.literal(true).describe("Must be exactly `true` to actually delete. Anything else and the tool refuses."),
+    },
+    async ({ id, confirm }) => {
+      if (confirm !== true) {
+        return asErrorResult(
+          new Error("Refusing to delete without explicit confirm:true. Re-call with confirm:true to proceed.")
+        );
+      }
+      try {
+        const data = await client.delete(
+          `/api/v1/contacts/${encodeURIComponent(id)}`
+        );
+        return asTextResult({ deleted: id, server_response: data });
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
 }

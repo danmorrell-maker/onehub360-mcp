@@ -1,13 +1,16 @@
 # oh360-mcp
 
-OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks, proposals, invoices, inbox, chat, dashboard, search) for Claude.
+OneHub360 MCP server. Full read access + narrow write tools (contacts, deals, tasks) for Claude.
 
-## Status: v0.2 — shipped 2026-04-25
+## Status: v0.3 — shipped 2026-04-25
 
-- **Surface:** 19 read tools wrapping the full `/api/v1/*` surface
+- **Surface:** 19 read tools + 7 write tools = **26 tools total**
 - **Auth:** OH360 API key (`Bearer nhk_*`), stored in macOS keychain
 - **Transport:** stdio (Claude Code subprocess)
-- **Scope:** Dan's Mac only. Read-only. No mutations (mutations land with v1.0 + hosted remote MCP).
+- **Scope:** Dan's Mac only. Mutations require Growth plan or higher (server-side gate).
+- **Safety:** destructive actions (`oh360_delete_contact`) require explicit `confirm:true`.
+
+Send/reply tools (proposals/invoices/inbox/calls), audit log + idempotency, and the hosted remote MCP at `mcp.onehub360.com` land in sub-phase B / v1.0.
 
 ## Tools
 
@@ -32,6 +35,13 @@ OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks, pr
 | `oh360_get_tenant` | `GET /api/v1/tenant` |
 | `oh360_dashboard_stats` | `GET /api/v1/dashboard/stats` |
 | `oh360_global_search` | `GET /api/v1/search` |
+| `oh360_create_contact` | `POST /api/v1/contacts` |
+| `oh360_update_contact` | `PATCH /api/v1/contacts/[id]` |
+| `oh360_delete_contact` | `DELETE /api/v1/contacts/[id]` (DESTRUCTIVE — requires `confirm:true`) |
+| `oh360_create_deal` | `POST /api/v1/deals` |
+| `oh360_move_deal` | `PATCH /api/v1/deals/[id]` (narrow: stageId, value, contactId only) |
+| `oh360_create_task` | `POST /api/v1/tasks` |
+| `oh360_complete_task` | `PATCH /api/v1/tasks/[id]` (narrow: status only) |
 
 ## How it's wired
 

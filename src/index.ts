@@ -29,11 +29,13 @@ async function main() {
   const client = new OH360Client(config);
 
   const server = new McpServer(
-    { name: "oh360", version: "0.2.0" },
+    { name: "oh360", version: "0.3.0" },
     {
       instructions:
-        "Read-only access to the OneHub360 SaaS platform: contacts, deals, tasks, proposals, invoices, inbox (email/SMS/call), live chat, businesses, tenant, dashboard, search. " +
+        "OneHub360 MCP — 19 read tools + 7 write tools for contacts, deals, tasks (proposals/invoices/inbox/chat are read-only at v0.3). " +
         "All tools default to the configured businessId; pass `businessId` to override (server enforces tenant isolation). " +
+        "Mutations require Growth plan or higher and respect server-side rate limits. " +
+        "Destructive actions (oh360_delete_contact) require explicit confirm:true. " +
         "Start with `oh360_whoami` to confirm config.",
     }
   );
@@ -51,7 +53,7 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   process.stderr.write(
-    `[oh360-mcp] connected v0.2.0 (baseUrl=${config.baseUrl}, defaultBusinessId=${config.defaultBusinessId ?? "—"})\n`
+    `[oh360-mcp] connected v0.3.0 (baseUrl=${config.baseUrl}, defaultBusinessId=${config.defaultBusinessId ?? "—"})\n`
   );
 }
 

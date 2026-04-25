@@ -8,7 +8,7 @@ export function registerTaskTools(server: McpServer, client: OH360Client) {
     "oh360_list_tasks",
     "List OH360 tasks/reminders. Hits /api/v1/tasks.",
     {
-      status: z.string().optional().describe("e.g. 'open', 'done'"),
+      status: z.string().optional().describe("e.g. 'pending', 'done'"),
       assignee: z.string().optional(),
       page: z.number().int().min(1).optional(),
       perPage: z.number().int().min(1).max(100).optional(),
@@ -37,6 +37,51 @@ export function registerTaskTools(server: McpServer, client: OH360Client) {
       try {
         const data = await client.get(`/api/v1/tasks/${encodeURIComponent(id)}`);
         return asTextResult(data, { maxStringLen: 3000 });
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_create_task",
+    "Create a new task. POSTs /api/v1/tasks.",
+    {
+      title: z.string().min(1).describe("Task title"),
+      description: z.string().optional(),
+      dueDate: z.string().optional().describe("ISO timestamp"),
+      priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
+      assigneeId: z.string().optional().describe("User id of assignee"),
+      businessId: z.string().optional(),
+    },
+    async ({ title, description, dueDate, priority, assigneeId, businessId }) => {
+      try {
+        const data = await client.post(
+          "/api/v1/tasks",
+          { title, description, dueDate, priority, assigneeId },
+          client.withBusinessId({}, businessId)
+        );
+        return asTextResult(data);
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_complete_task",
+    "Mark a task complete (or set any status). Narrow PATCH on /api/v1/tasks/[id] — exposes only `status` (no other field changes).",
+    {
+      id: z.string().describe("Task id"),
+      status: z.enum(["pending", "in_progress", "done", "cancelled"]).default("done"),
+    },
+    async ({ id, status }) => {
+      try {
+        const data = await client.patch(
+          `/api/v1/tasks/${encodeURIComponent(id)}`,
+          { status }
+        );
+        return asTextResult(data);
       } catch (err) {
         return asErrorResult(err);
       }
