@@ -30,17 +30,15 @@ It is the OneHub360 answer to Salesforce's "Headless 360" announcement (April 20
 
 ## Phased scope
 
-### Phase 1 — v0.1 (shipped 2026-04-25)
+### Phase 1 — v0.1 (shipped 2026-04-25 morning)
 
-Read-only, Dan-only, stdio. Wraps the existing `/api/v1/*` routes that already accept Bearer API keys (contacts, deals, tasks list). 6 tools. Smoke-tested against prod, registered in Claude Code as user-scoped MCP. (`oh360_get_task` held for v0.2 — OH360 currently exposes only PATCH on `/api/v1/tasks/[id]`.)
+Read-only, Dan-only, stdio. Wraps the existing `/api/v1/*` routes that already accept Bearer API keys (contacts, deals, tasks list). 6 tools. Smoke-tested against prod, registered in Claude Code as user-scoped MCP.
 
-**Out of scope:** anything that requires extending the OH360 API surface, mutations, customer-facing endpoints, OAuth, billing, plan tiering.
+### Phase 2 — v0.2 (shipped 2026-04-25 afternoon)
 
-### Phase 2 — v0.2 (next)
+Extended the OH360 v1 API surface with 13 new read routes (12 net-new + GET on `/api/v1/tasks/[id]`) covering proposals, invoices, inbox, chat, businesses, tenant, dashboard, search. Added 13 matching MCP tools, bringing the total to 19. Still read-only, still Dan-only, still stdio.
 
-Extend the OH360 v1 API surface to cover the rest of the read primitives (proposals, invoices, inbox, chat, dashboard, businesses, tenant, search), then expose them as MCP tools. Still read-only, still Dan-only, still stdio.
-
-The work is mostly OH360-side: ~8 new `/api/v1/*` route files, each ~40-60 lines, following the existing pattern (`requireApiAuth({readOnly:true})` → tenant-scoped Prisma read → standardized envelope). Plus 8 new MCP tool definitions.
+Pattern: every new route uses `requireApiAuth({readOnly:true})` → tenant-scoped Prisma read → standardized `{data, meta, error}` envelope. Models without a direct `tenantId` column (Proposal, Invoice, Conversation, ChatConversation) scope via `business: { tenantId }` relation.
 
 ### Phase 3 — v1.0 (customer-facing)
 

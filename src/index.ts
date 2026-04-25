@@ -5,6 +5,11 @@ import { OH360Client } from "./client.js";
 import { registerContactTools } from "./tools/contacts.js";
 import { registerDealTools } from "./tools/deals.js";
 import { registerTaskTools } from "./tools/tasks.js";
+import { registerProposalTools } from "./tools/proposals.js";
+import { registerInvoiceTools } from "./tools/invoices.js";
+import { registerInboxTools } from "./tools/inbox.js";
+import { registerChatTools } from "./tools/chat.js";
+import { registerAccountTools } from "./tools/account.js";
 import { registerWhoamiTool } from "./tools/misc.js";
 
 function readConfig() {
@@ -24,12 +29,12 @@ async function main() {
   const client = new OH360Client(config);
 
   const server = new McpServer(
-    { name: "oh360", version: "0.1.0" },
+    { name: "oh360", version: "0.2.0" },
     {
       instructions:
-        "Read-only access to the OneHub360 SaaS platform: contacts, deals, tasks (v0.1). " +
-        "All tools default to the configured businessId; pass `businessId` to override. " +
-        "This server does not perform any writes. Start with `oh360_whoami` to confirm config.",
+        "Read-only access to the OneHub360 SaaS platform: contacts, deals, tasks, proposals, invoices, inbox (email/SMS/call), live chat, businesses, tenant, dashboard, search. " +
+        "All tools default to the configured businessId; pass `businessId` to override (server enforces tenant isolation). " +
+        "Start with `oh360_whoami` to confirm config.",
     }
   );
 
@@ -37,11 +42,16 @@ async function main() {
   registerContactTools(server, client);
   registerDealTools(server, client);
   registerTaskTools(server, client);
+  registerProposalTools(server, client);
+  registerInvoiceTools(server, client);
+  registerInboxTools(server, client);
+  registerChatTools(server, client);
+  registerAccountTools(server, client);
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
   process.stderr.write(
-    `[oh360-mcp] connected (baseUrl=${config.baseUrl}, defaultBusinessId=${config.defaultBusinessId ?? "—"})\n`
+    `[oh360-mcp] connected v0.2.0 (baseUrl=${config.baseUrl}, defaultBusinessId=${config.defaultBusinessId ?? "—"})\n`
   );
 }
 

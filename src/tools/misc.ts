@@ -20,7 +20,7 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
         baseUrl: process.env.OH360_BASE_URL ?? "https://onehub360.com",
         defaultBusinessId: client.defaultBusinessId ?? null,
         apiKeyFingerprint: keyHint,
-        version: "0.1.0",
+        version: "0.2.0",
         scope: "read-only",
         availableTools: [
           "oh360_whoami",
@@ -29,10 +29,22 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
           "oh360_list_deals",
           "oh360_get_deal",
           "oh360_list_tasks",
+          "oh360_get_task",
+          "oh360_list_proposals",
+          "oh360_get_proposal",
+          "oh360_list_invoices",
+          "oh360_get_invoice",
+          "oh360_list_email_threads",
+          "oh360_get_email_thread",
+          "oh360_list_chats",
+          "oh360_get_chat_messages",
+          "oh360_list_businesses",
+          "oh360_get_tenant",
+          "oh360_dashboard_stats",
+          "oh360_global_search",
         ],
         notes: [
-          "v0.1 ships against /api/v1/* (contacts, deals, tasks).",
-          "v0.2 will add proposals, invoices, inbox, chat, dashboard, search once OH360 exposes those over the dual-auth wrapper.",
+          "v0.2 ships 19 read tools wrapping /api/v1/*. Mutations land in v1.0.",
         ],
       });
     }

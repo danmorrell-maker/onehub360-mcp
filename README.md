@@ -1,13 +1,13 @@
 # oh360-mcp
 
-OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks at v0.1) for Claude.
+OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks, proposals, invoices, inbox, chat, dashboard, search) for Claude.
 
-## Status: v0.1 — shipped 2026-04-25
+## Status: v0.2 — shipped 2026-04-25
 
-- **Surface:** 6 tools wrapping `/api/v1/contacts`, `/api/v1/deals`, `/api/v1/tasks` (read-only routes only — `tasks/[id]` GET is not yet implemented in OH360, so `oh360_get_task` is held for v0.2)
+- **Surface:** 19 read tools wrapping the full `/api/v1/*` surface
 - **Auth:** OH360 API key (`Bearer nhk_*`), stored in macOS keychain
 - **Transport:** stdio (Claude Code subprocess)
-- **Scope:** Dan's Mac only. Read-only. No mutations.
+- **Scope:** Dan's Mac only. Read-only. No mutations (mutations land with v1.0 + hosted remote MCP).
 
 ## Tools
 
@@ -19,6 +19,19 @@ OneHub360 MCP server. Read-only access to OH360 data (contacts, deals, tasks at 
 | `oh360_list_deals` | `GET /api/v1/deals` |
 | `oh360_get_deal` | `GET /api/v1/deals/[id]` |
 | `oh360_list_tasks` | `GET /api/v1/tasks` |
+| `oh360_get_task` | `GET /api/v1/tasks/[id]` |
+| `oh360_list_proposals` | `GET /api/v1/proposals` |
+| `oh360_get_proposal` | `GET /api/v1/proposals/[id]` |
+| `oh360_list_invoices` | `GET /api/v1/invoices` |
+| `oh360_get_invoice` | `GET /api/v1/invoices/[id]` |
+| `oh360_list_email_threads` | `GET /api/v1/inbox/conversations` |
+| `oh360_get_email_thread` | `GET /api/v1/inbox/conversations/[id]/messages` |
+| `oh360_list_chats` | `GET /api/v1/chat/conversations` |
+| `oh360_get_chat_messages` | `GET /api/v1/chat/conversations/[id]/messages` |
+| `oh360_list_businesses` | `GET /api/v1/businesses` |
+| `oh360_get_tenant` | `GET /api/v1/tenant` |
+| `oh360_dashboard_stats` | `GET /api/v1/dashboard/stats` |
+| `oh360_global_search` | `GET /api/v1/search` |
 
 ## How it's wired
 

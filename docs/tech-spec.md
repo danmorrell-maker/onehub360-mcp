@@ -18,7 +18,7 @@ Implementation-level detail for what was built (Phase 1) and what's planned (Pha
                                         ┌──────────▼───────────┐
                                         │  dist/index.js       │
                                         │  • McpServer (stdio) │
-                                        │  • registers 6 tools │
+                                        │  • registers 19 tools│
                                         └──────────┬───────────┘
                                                    │ HTTPS
                                                    │ Authorization: Bearer nhk_*
