@@ -1,0 +1,27 @@
+{
+  "name": "oh360-mcp",
+  "version": "0.1.0",
+  "description": "OneHub360 MCP server — read-only access to OH360 (contacts, deals, proposals, invoices, inbox, chat, tasks) for Claude.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "oh360-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "smoke": "node dist/smoke.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
