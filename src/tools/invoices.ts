@@ -10,8 +10,8 @@ export function registerInvoiceTools(server: McpServer, client: OH360Client) {
     {
       status: z.string().optional().describe("e.g. 'draft', 'sent', 'paid', 'partial', 'overdue', 'cancelled'"),
       contactId: z.string().optional(),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional(),
     },
     async ({ status, contactId, page, perPage, businessId }) => {

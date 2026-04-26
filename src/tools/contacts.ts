@@ -9,8 +9,8 @@ export function registerContactTools(server: McpServer, client: OH360Client) {
     "Search OH360 contacts by name, email, phone, or company. Hits /api/v1/contacts (paginated, rate-limited per plan).",
     {
       search: z.string().optional().describe("Free-text search across name/email/phone/company"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional().describe(`Override default businessId (default: ${client.defaultBusinessId ?? "—"})`),
     },
     async ({ search, page, perPage, businessId }) => {

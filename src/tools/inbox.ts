@@ -12,8 +12,8 @@ export function registerInboxTools(server: McpServer, client: OH360Client) {
       channel: z.string().optional().describe("e.g. 'email', 'sms', 'call'"),
       contactId: z.string().optional(),
       q: z.string().optional().describe("Search across subject, contact name/email/phone"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional(),
     },
     async ({ status, channel, contactId, q, page, perPage, businessId }) => {
@@ -37,8 +37,8 @@ export function registerInboxTools(server: McpServer, client: OH360Client) {
     "Fetch all messages in an inbox conversation thread, ordered chronologically. Hits /api/v1/inbox/conversations/[id]/messages.",
     {
       id: z.string().describe("Conversation id"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
     },
     async ({ id, page, perPage }) => {
       try {

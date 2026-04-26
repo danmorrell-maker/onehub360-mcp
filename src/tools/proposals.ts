@@ -10,8 +10,8 @@ export function registerProposalTools(server: McpServer, client: OH360Client) {
     {
       dealId: z.string().optional().describe("Filter by deal id"),
       status: z.string().optional().describe("e.g. 'draft', 'ready', 'sent', 'viewed', 'accepted', 'rejected'"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional(),
     },
     async ({ dealId, status, page, perPage, businessId }) => {

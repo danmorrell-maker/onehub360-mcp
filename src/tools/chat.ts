@@ -10,8 +10,8 @@ export function registerChatTools(server: McpServer, client: OH360Client) {
     {
       status: z.string().optional().describe("e.g. 'open', 'closed', 'archived'"),
       archived: z.boolean().optional().describe("Set true to include archived conversations"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional(),
     },
     async ({ status, archived, page, perPage, businessId }) => {
@@ -36,8 +36,8 @@ export function registerChatTools(server: McpServer, client: OH360Client) {
     {
       id: z.string().describe("Chat conversation id"),
       includeNotes: z.boolean().optional().describe("Include internal agent-only notes"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
     },
     async ({ id, includeNotes, page, perPage }) => {
       try {

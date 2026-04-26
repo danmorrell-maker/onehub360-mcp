@@ -57,7 +57,7 @@ export function registerAccountTools(server: McpServer, client: OH360Client) {
     {
       q: z.string().min(2).describe("Search query (minimum 2 chars)"),
       type: z.enum(["contact", "business", "deal", "task", "conversation"]).optional(),
-      limit: z.number().int().min(1).max(25).optional().describe("Max results per object type (default 5)"),
+      limit: z.coerce.number().int().min(1).max(25).optional().describe("Max results per object type (default 5)"),
     },
     async ({ q, type, limit }) => {
       try {

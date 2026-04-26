@@ -9,8 +9,8 @@ export function registerDealTools(server: McpServer, client: OH360Client) {
     "List OH360 pipeline deals. Hits /api/v1/deals.",
     {
       stageId: z.string().optional().describe("Filter by pipeline stage id"),
-      page: z.number().int().min(1).optional(),
-      perPage: z.number().int().min(1).max(100).optional(),
+      page: z.coerce.number().int().min(1).optional(),
+      perPage: z.coerce.number().int().min(1).max(100).optional(),
       businessId: z.string().optional(),
     },
     async ({ stageId, page, perPage, businessId }) => {
@@ -48,7 +48,7 @@ export function registerDealTools(server: McpServer, client: OH360Client) {
     {
       title: z.string().min(1).describe("Deal title"),
       contactId: z.string().describe("Linked contact id (must exist in same tenant + business)"),
-      value: z.number().nonnegative().optional().describe("Deal value in dollars"),
+      value: z.coerce.number().nonnegative().optional().describe("Deal value in dollars"),
       stageId: z.string().optional().describe("Pipeline stage id (defaults to 'new')"),
       businessId: z.string().optional(),
     },
@@ -72,7 +72,7 @@ export function registerDealTools(server: McpServer, client: OH360Client) {
     {
       id: z.string().describe("Deal id"),
       stageId: z.string().optional().describe("New pipeline stage id"),
-      value: z.number().nonnegative().optional().describe("New deal value"),
+      value: z.coerce.number().nonnegative().optional().describe("New deal value"),
       contactId: z.string().optional().describe("Reassign to a different contact (must exist in same tenant + business)"),
     },
     async ({ id, stageId, value, contactId }) => {
