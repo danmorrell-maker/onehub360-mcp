@@ -72,7 +72,7 @@ Or to Claude Desktop's config file:
 
 ## What it does
 
-26 tools, plan-tier filtered, tenant-scoped per API key.
+29 tools, plan-tier filtered, tenant-scoped per API key.
 
 ### Read tools (Starter+)
 | Tool | Purpose |
@@ -103,7 +103,8 @@ Or to Claude Desktop's config file:
 | `oh360_create_contact` | New contact |
 | `oh360_update_contact` | Edit contact |
 | `oh360_create_deal` | New deal |
-| `oh360_move_deal` | Stage/value/contact change |
+| `oh360_move_deal` | Narrow alias of `oh360_update_deal` (stage/value/contact only) |
+| `oh360_update_deal` | Full deal edit: title, value, stage, contact, probability, expectedClose, notes |
 | `oh360_create_task` | New task |
 | `oh360_complete_task` | Status change |
 
@@ -111,6 +112,8 @@ Or to Claude Desktop's config file:
 | Tool | Purpose |
 |---|---|
 | `oh360_delete_contact` | DESTRUCTIVE — requires `confirm: true` |
+| `oh360_delete_deal` | DESTRUCTIVE — requires `confirm: true` |
+| `oh360_delete_task` | DESTRUCTIVE — requires `confirm: true` |
 
 ## Security model
 
@@ -185,6 +188,7 @@ Built with `@modelcontextprotocol/sdk` ^1.29.0, MCP protocol version `2024-11-05
 - **v0.2** (2026-04-25): 19 read tools — proposals, invoices, inbox, chat, dashboard, search added
 - **v0.3** (2026-04-25): 26 tools — narrow write tools added (create/update/delete contacts, create/move deals, create/complete tasks)
 - **v1.0** (2026-04-25): hosted MCP at `onehub360.com/api/mcp`, audit log, idempotency, send-proposal/invoice/log-call mutations
+- **v0.4** (2026-04-25): 29 tools — full deal edit (`oh360_update_deal`) plus delete tools for deals and tasks
 
 ## Status
 

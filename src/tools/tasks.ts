@@ -87,4 +87,28 @@ export function registerTaskTools(server: McpServer, client: OH360Client) {
       }
     }
   );
+
+  server.tool(
+    "oh360_delete_task",
+    "Permanently delete a task. DESTRUCTIVE — requires explicit `confirm: true`. Without it the call refuses with no side effects.",
+    {
+      id: z.string().describe("Task id"),
+      confirm: z.literal(true).describe("Must be exactly `true` to actually delete. Anything else and the tool refuses."),
+    },
+    async ({ id, confirm }) => {
+      if (confirm !== true) {
+        return asErrorResult(
+          new Error("Refusing to delete without explicit confirm:true. Re-call with confirm:true to proceed.")
+        );
+      }
+      try {
+        const data = await client.delete(
+          `/api/v1/tasks/${encodeURIComponent(id)}`
+        );
+        return asTextResult({ deleted: id, server_response: data });
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
 }

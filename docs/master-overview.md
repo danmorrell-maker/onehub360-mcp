@@ -50,6 +50,16 @@ Pattern: every new route uses `requireApiAuth({readOnly:true})` → tenant-scope
 
 Mutations: gated by plan tier (Growth+ required, enforced server-side at `lib/api-auth-dual.ts:45`). Tenant isolation: same hard-bind to API key's businessId as reads. Verified end-to-end on prod with a throwaway test contact (create → update → delete → 404 verify).
 
+### Phase 3a.1 — v0.4 (shipped 2026-04-25)
+
+Three additional mutation tools to close the create/edit/delete asymmetry. Total tool count: **29 (19 read + 7 write + 3 destructive)**.
+
+  - `oh360_update_deal` — full deal edit (title, value, stageId, contactId, probability, expectedClose, notes). Broadens the underlying `/api/v1/deals/[id]` PATCH; `oh360_move_deal` stays as the narrow alias.
+  - `oh360_delete_deal` — DESTRUCTIVE, confirm-flag-gated. New DELETE handler on `/api/v1/deals/[id]`.
+  - `oh360_delete_task` — DESTRUCTIVE, confirm-flag-gated. New DELETE handler on `/api/v1/tasks/[id]`.
+
+All three new server routes use `withMutationGuards` so audit + idempotency are enforced automatically.
+
 ### Phase 3b — v1.0 (next, planned)
 
 Three buckets, all needing OH360-side work:

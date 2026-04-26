@@ -20,8 +20,8 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
         baseUrl: process.env.OH360_BASE_URL ?? "https://onehub360.com",
         defaultBusinessId: client.defaultBusinessId ?? null,
         apiKeyFingerprint: keyHint,
-        version: "0.3.0",
-        scope: "read + narrow write (contacts, deals, tasks)",
+        version: "0.4.0",
+        scope: "read + write + destructive (contacts, deals, tasks)",
         readTools: [
           "oh360_whoami",
           "oh360_search_contacts",
@@ -46,17 +46,22 @@ export function registerWhoamiTool(server: McpServer, client: OH360Client) {
         writeTools: [
           "oh360_create_contact",
           "oh360_update_contact",
-          "oh360_delete_contact (DESTRUCTIVE — requires confirm:true)",
           "oh360_create_deal",
           "oh360_move_deal",
+          "oh360_update_deal",
           "oh360_create_task",
           "oh360_complete_task",
         ],
+        destructiveTools: [
+          "oh360_delete_contact (requires confirm:true)",
+          "oh360_delete_deal (requires confirm:true)",
+          "oh360_delete_task (requires confirm:true)",
+        ],
         notes: [
-          "v0.3 adds 7 narrow write tools wrapping existing v1 mutation routes. Mutations require Growth plan or higher.",
-          "Destructive actions refuse without confirm:true.",
-          "Audit log + idempotency support land in sub-phase B (planned).",
-          "Send/reply tools (proposals/invoices/inbox/calls) need new OH360 routes — also sub-phase B.",
+          "v0.4 adds full deal edit (oh360_update_deal) plus delete tools for deals and tasks.",
+          "Mutations require Growth plan or higher; destructive actions require Pro plan and confirm:true.",
+          "Audit log + idempotency are enforced server-side on every mutation route.",
+          "Send/reply tools (proposals/invoices/inbox/calls) live on the hosted MCP only.",
         ],
       });
     }

@@ -68,7 +68,7 @@ export function registerDealTools(server: McpServer, client: OH360Client) {
 
   server.tool(
     "oh360_move_deal",
-    "Move a deal to a new stage, change its value, or reassign its contact. Narrow PATCH on /api/v1/deals/[id] — only stageId/value/contactId are exposed (no title, no metadata).",
+    "Move a deal to a new stage, change its value, or reassign its contact. Narrow alias of oh360_update_deal — only stageId/value/contactId are exposed.",
     {
       id: z.string().describe("Deal id"),
       stageId: z.string().optional().describe("New pipeline stage id"),
@@ -89,6 +89,66 @@ export function registerDealTools(server: McpServer, client: OH360Client) {
           body
         );
         return asTextResult(data);
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_update_deal",
+    "Update any editable field on a deal: title, value, stageId, contactId, probability (0-100), expectedClose (ISO date), or notes. PATCHes /api/v1/deals/[id]. Provide at least one field.",
+    {
+      id: z.string().describe("Deal id"),
+      title: z.string().min(1).optional(),
+      value: z.coerce.number().nonnegative().optional(),
+      stageId: z.string().optional(),
+      contactId: z.string().optional(),
+      probability: z.coerce.number().int().min(0).max(100).optional().describe("Win probability 0-100"),
+      expectedClose: z.string().optional().describe("ISO date string for expected close"),
+      notes: z.string().optional(),
+    },
+    async ({ id, ...fields }) => {
+      const body = Object.fromEntries(
+        Object.entries(fields).filter(([, v]) => v !== undefined)
+      );
+      if (Object.keys(body).length === 0) {
+        return asErrorResult(
+          new Error(
+            "Provide at least one of: title, value, stageId, contactId, probability, expectedClose, notes"
+          )
+        );
+      }
+      try {
+        const data = await client.patch(
+          `/api/v1/deals/${encodeURIComponent(id)}`,
+          body
+        );
+        return asTextResult(data);
+      } catch (err) {
+        return asErrorResult(err);
+      }
+    }
+  );
+
+  server.tool(
+    "oh360_delete_deal",
+    "Permanently delete a pipeline deal. DESTRUCTIVE — requires explicit `confirm: true`. Without it the call refuses with no side effects.",
+    {
+      id: z.string().describe("Deal id"),
+      confirm: z.literal(true).describe("Must be exactly `true` to actually delete. Anything else and the tool refuses."),
+    },
+    async ({ id, confirm }) => {
+      if (confirm !== true) {
+        return asErrorResult(
+          new Error("Refusing to delete without explicit confirm:true. Re-call with confirm:true to proceed.")
+        );
+      }
+      try {
+        const data = await client.delete(
+          `/api/v1/deals/${encodeURIComponent(id)}`
+        );
+        return asTextResult({ deleted: id, server_response: data });
       } catch (err) {
         return asErrorResult(err);
       }
