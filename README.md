@@ -1,95 +1,203 @@
-# oh360-mcp
+# OneHub360 MCP
 
-OneHub360 MCP server. Full read access + narrow write tools (contacts, deals, tasks) for Claude.
+> Run your CRM from Claude, Claude Code, ChatGPT, or any MCP-compatible agent.
 
-## Status: v0.3 — shipped 2026-04-25
+[![Hosted](https://img.shields.io/badge/Hosted-onehub360.com%2Fapi%2Fmcp-blue)](https://onehub360.com/developers/mcp)
+[![License](https://img.shields.io/badge/License-MIT-green)](./LICENSE)
+[![MCP Protocol](https://img.shields.io/badge/MCP-2024--11--05-purple)](https://modelcontextprotocol.io/)
 
-- **Surface:** 19 read tools + 7 write tools = **26 tools total**
-- **Auth:** OH360 API key (`Bearer nhk_*`), stored in macOS keychain
-- **Transport:** stdio (Claude Code subprocess)
-- **Scope:** Dan's Mac only. Mutations require Growth plan or higher (server-side gate).
-- **Safety:** destructive actions (`oh360_delete_contact`) require explicit `confirm:true`.
+OneHub360 is the **first SMB CRM with a native Model Context Protocol server**. Connect any MCP-compatible AI agent (Claude Desktop, Claude Code, ChatGPT) and it can read and write your contacts, deals, tasks, proposals, invoices, inbox, and live chat in plain language. No browser tab. No copy-paste. No SDK.
 
-Send/reply tools (proposals/invoices/inbox/calls), audit log + idempotency, and the hosted remote MCP at `mcp.onehub360.com` land in sub-phase B / v1.0.
+## Two ways to use it
 
-## Tools
+### 1. Hosted (recommended for customers)
 
-| Tool | Endpoint |
-|---|---|
-| `oh360_whoami` | (no API call — returns local config) |
-| `oh360_search_contacts` | `GET /api/v1/contacts` |
-| `oh360_get_contact` | `GET /api/v1/contacts/[id]` |
-| `oh360_list_deals` | `GET /api/v1/deals` |
-| `oh360_get_deal` | `GET /api/v1/deals/[id]` |
-| `oh360_list_tasks` | `GET /api/v1/tasks` |
-| `oh360_get_task` | `GET /api/v1/tasks/[id]` |
-| `oh360_list_proposals` | `GET /api/v1/proposals` |
-| `oh360_get_proposal` | `GET /api/v1/proposals/[id]` |
-| `oh360_list_invoices` | `GET /api/v1/invoices` |
-| `oh360_get_invoice` | `GET /api/v1/invoices/[id]` |
-| `oh360_list_email_threads` | `GET /api/v1/inbox/conversations` |
-| `oh360_get_email_thread` | `GET /api/v1/inbox/conversations/[id]/messages` |
-| `oh360_list_chats` | `GET /api/v1/chat/conversations` |
-| `oh360_get_chat_messages` | `GET /api/v1/chat/conversations/[id]/messages` |
-| `oh360_list_businesses` | `GET /api/v1/businesses` |
-| `oh360_get_tenant` | `GET /api/v1/tenant` |
-| `oh360_dashboard_stats` | `GET /api/v1/dashboard/stats` |
-| `oh360_global_search` | `GET /api/v1/search` |
-| `oh360_create_contact` | `POST /api/v1/contacts` |
-| `oh360_update_contact` | `PATCH /api/v1/contacts/[id]` |
-| `oh360_delete_contact` | `DELETE /api/v1/contacts/[id]` (DESTRUCTIVE — requires `confirm:true`) |
-| `oh360_create_deal` | `POST /api/v1/deals` |
-| `oh360_move_deal` | `PATCH /api/v1/deals/[id]` (narrow: stageId, value, contactId only) |
-| `oh360_create_task` | `POST /api/v1/tasks` |
-| `oh360_complete_task` | `PATCH /api/v1/tasks/[id]` (narrow: status only) |
+Already a OneHub360 customer? Skip this repo. Mint an API key in Settings → API Keys, paste this snippet into your agent's MCP config:
 
-## How it's wired
-
-```
-Claude Code  ──stdio──▶  scripts/run-mcp.sh
-                              │
-                              ├─ reads OH360_API_KEY from keychain (service=openclaw)
-                              └─ exec node dist/index.js
-                                       │
-                                       └─ HTTPS Bearer to https://onehub360.com
+```json
+{
+  "mcpServers": {
+    "onehub360": {
+      "url": "https://onehub360.com/api/mcp",
+      "headers": {
+        "Authorization": "Bearer nhk_<your_key>"
+      }
+    }
+  }
+}
 ```
 
-API key lives **only** in the macOS keychain. It is never written to disk in plaintext, never committed, never logged. The wrapper script reads it at process-start and passes it through env to the node process.
+Restart your agent. 30 seconds. Full guide: [onehub360.com/developers/mcp](https://onehub360.com/developers/mcp).
 
-## Setup (already done on Dan's Mac)
+### 2. Self-hosted (this repo — for developers who want to audit, fork, or air-gap)
+
+Run the stdio server on your own machine. Connects to the same OneHub360 API but stays on your hardware.
 
 ```bash
-cd /Users/hal/oh360-mcp
+git clone https://github.com/danmorrell-maker/onehub360-mcp.git
+cd onehub360-mcp
 npm install
 npm run build
 
-# Mint API key (writes hash to OH360 prod DB, raw key to keychain)
-bash scripts/mint-api-key.sh
+# Mint a key from your OneHub360 dashboard, then:
+export OH360_API_KEY=nhk_your_key_here
+export OH360_DEFAULT_BUSINESS_ID=your_business_id
 
-# Register with Claude Code
-claude mcp add oh360 --scope user /Users/hal/oh360-mcp/scripts/run-mcp.sh
+# Test it
+npm run smoke
 ```
 
-## Verify
+Add to Claude Code:
 
 ```bash
-claude mcp list                    # should show "oh360: ✓ Connected"
-npm run smoke                       # hits /api/v1/* with the keychain key
+claude mcp add oh360 --scope user /path/to/onehub360-mcp/scripts/run-mcp.sh
 ```
 
-Or from inside Claude: ask the model to call `oh360_whoami`, then `oh360_search_contacts` with `perPage: 5`.
+Or to Claude Desktop's config file:
 
-## Revoking the key
-
-In the OH360 UI: Settings → API Keys → revoke the row labeled "MCP v0.1 (local Mac)".
-
-Or via prisma on the VPS:
-
-```bash
-ssh root@mixmastered.com 'docker exec -w /app onehub360-prod node -e "..."'
+```json
+{
+  "mcpServers": {
+    "onehub360-local": {
+      "command": "node",
+      "args": ["/path/to/onehub360-mcp/dist/index.js"],
+      "env": {
+        "OH360_API_KEY": "nhk_your_key",
+        "OH360_DEFAULT_BUSINESS_ID": "your_business_id"
+      }
+    }
+  }
+}
 ```
-(see `scripts/mint-api-key-helper.js` for the prisma update pattern)
 
-## What's next
+## What it does
 
-See `docs/master-overview.md` and `docs/tech-spec.md` for v0.2 (extended read surface) and v1.0 (write surface + remote MCP for customers).
+26 tools, plan-tier filtered, tenant-scoped per API key.
+
+### Read tools (Starter+)
+| Tool | Purpose |
+|---|---|
+| `oh360_whoami` | Diagnostic |
+| `oh360_search_contacts` | Search contacts |
+| `oh360_get_contact` | Single contact w/ timeline |
+| `oh360_list_deals` | Pipeline by stage |
+| `oh360_get_deal` | Single deal |
+| `oh360_list_tasks` | Tasks/reminders |
+| `oh360_get_task` | Single task |
+| `oh360_list_proposals` | Proposals (lite) |
+| `oh360_get_proposal` | Full proposal w/ sections |
+| `oh360_list_invoices` | Invoices |
+| `oh360_get_invoice` | Invoice w/ line items |
+| `oh360_list_email_threads` | Inbox |
+| `oh360_get_email_thread` | Thread messages |
+| `oh360_list_chats` | Live-chat sessions |
+| `oh360_get_chat_messages` | Chat transcript |
+| `oh360_list_businesses` | Businesses in tenant |
+| `oh360_get_tenant` | Plan, branding, subscription |
+| `oh360_dashboard_stats` | Aggregate metrics |
+| `oh360_global_search` | Cross-object search |
+
+### Write tools (Growth+)
+| Tool | Purpose |
+|---|---|
+| `oh360_create_contact` | New contact |
+| `oh360_update_contact` | Edit contact |
+| `oh360_create_deal` | New deal |
+| `oh360_move_deal` | Stage/value/contact change |
+| `oh360_create_task` | New task |
+| `oh360_complete_task` | Status change |
+
+### Destructive tools (Pro+)
+| Tool | Purpose |
+|---|---|
+| `oh360_delete_contact` | DESTRUCTIVE — requires `confirm: true` |
+
+## Security model
+
+- **Tenant isolation**: every API key hard-binds to one business. Agents cannot read or write outside that scope, even if your tenant has multiple businesses.
+- **Plan-tier filtering**: `tools/list` returns only the tools your plan allows. Free tier sees nothing.
+- **Confirm flag** on destructive actions: `oh360_delete_contact` (and `oh360_send_proposal` / `oh360_send_invoice` on the hosted version) refuse without an explicit `confirm: true` argument.
+- **Idempotency-Key** support on mutation routes (24h cache, body-hash enforcement, 409 on conflict).
+- **Audit log**: every MCP call is recorded with API key id, tool name, arguments, status, and duration.
+- **API key revocation**: revoke from `Settings → API Keys`, dead within 60 seconds.
+
+## Example prompts
+
+```
+"Show me all contacts at Acme Corp added this month, then draft follow-up
+emails to each."
+
+"What's the top of my pipeline this week? Send any deals over $5k a
+follow-up nudge, and book me a slot Thursday afternoon to call the
+highest-value one."
+
+"Find any duplicate proposal drafts for the same dealId. Keep the newest,
+list the rest so I can review before deleting."
+
+"Pull the Beacon Hill deal context and draft a proposal in the same
+structure as the last three I sent. Show me the preview, send it once
+I confirm."
+```
+
+## Local repo layout
+
+```
+onehub360-mcp/
+  src/
+    index.ts          # entry — McpServer + StdioServerTransport
+    client.ts         # HTTP wrapper (Bearer auth, businessId default)
+    format.ts         # response shaping
+    tools/            # one file per resource group
+      contacts.ts
+      deals.ts
+      tasks.ts
+      proposals.ts
+      invoices.ts
+      inbox.ts
+      chat.ts
+      account.ts
+      misc.ts         # whoami diagnostic
+  scripts/
+    run-mcp.sh        # wrapper that loads keychain creds + execs node
+    mint-api-key.sh   # mint a key on your Mac, send hash-only to your VPS
+  dist/               # compiled output (gitignored)
+  docs/
+    master-overview.md
+    prd.md
+    tech-spec.md
+    sub-phase-b-handoff.md
+```
+
+## Compatibility
+
+| Client | Status | Transport |
+|---|---|---|
+| Claude Desktop | ✓ | stdio (this repo) or HTTP (hosted) |
+| Claude Code | ✓ | stdio (this repo) or HTTP (hosted) |
+| ChatGPT (with MCP support) | ✓ | HTTP (hosted) |
+| Custom MCP clients | ✓ | both |
+
+Built with `@modelcontextprotocol/sdk` ^1.29.0, MCP protocol version `2024-11-05`.
+
+## Versions
+
+- **v0.1** (2026-04-25): 6 read tools, stdio, contacts/deals/tasks
+- **v0.2** (2026-04-25): 19 read tools — proposals, invoices, inbox, chat, dashboard, search added
+- **v0.3** (2026-04-25): 26 tools — narrow write tools added (create/update/delete contacts, create/move deals, create/complete tasks)
+- **v1.0** (2026-04-25): hosted MCP at `onehub360.com/api/mcp`, audit log, idempotency, send-proposal/invoice/log-call mutations
+
+## Status
+
+Hosted MCP is live and stable. The local server in this repo is in private preview while the API surface stabilizes — public open-source release after we cut a tagged 1.0 of the local server. For preview access, email **dev@onehub360.com**.
+
+## License
+
+[MIT](./LICENSE)
+
+## Links
+
+- **Hosted MCP guide**: [onehub360.com/developers/mcp](https://onehub360.com/developers/mcp)
+- **Pricing**: [onehub360.com/pricing](https://onehub360.com/pricing)
+- **Use cases**: [onehub360.com/use-cases/run-crm-from-claude](https://onehub360.com/use-cases/run-crm-from-claude)
+- **vs Salesforce Headless 360**: [onehub360.com/compare/salesforce-headless-360-alternative](https://onehub360.com/compare/salesforce-headless-360-alternative)
+- **MCP spec**: [modelcontextprotocol.io](https://modelcontextprotocol.io)
